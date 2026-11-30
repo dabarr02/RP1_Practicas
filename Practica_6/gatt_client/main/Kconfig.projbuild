@@ -1,0 +1,49 @@
+menu "Example Configuration"
+
+    config EXAMPLE_KNOWN_DEVICE_ADDRESS
+        string "Known device Bluetooth address (XX:XX:XX:XX:XX:XX)"
+        default "24:0A:C4:EA:2D:12"
+        help
+            Direccion Bluetooth del dispositivo cuyos anuncios se mostraran.
+            Introduce seis pares hexadecimales separados por dos puntos,
+            con las letras en mayusculas. Ejemplo: 24:0A:C4:EA:2D:12.
+
+    config EXAMPLE_SCAN_INTERVAL_MS
+        int "Scan interval (ms)"
+        range 3 10240
+        default 500
+        help
+            Cambia el intervalo de escaneo. El intervalo de escaneo es el tiempo entre el inicio de dos ventanas de escaneo consecutivas. La unidad utilizada por el controlador BLE es 0,625 ms.
+
+    config EXAMPLE_SCAN_WINDOW_MS
+        int "Scan window (ms)"
+        range 3 EXAMPLE_SCAN_INTERVAL_MS
+        default 30
+        help
+            Cambia la ventana de escaneo. Es el tiempo que se pasa escaneando dentro de cada intervalo de escaneo.
+            No debe exceder el intervalo de escaneo. Una ventana más corta reduce
+            la actividad de la radio pero puede aumentar el tiempo de descubrimiento del dispositivo.
+            El controlador BLE utiliza unidades de 0,625 ms.
+
+    config EXAMPLE_DUMP_ADV_DATA_AND_SCAN_RESP
+        bool "Dump whole adv data and scan response data in example"
+        default n
+
+    config EXAMPLE_CI_ID
+        int "example id for CI test"
+        default 0
+        help
+            This config the example id for CI test. Only for internal used.
+
+    config EXAMPLE_CI_PIPELINE_ID
+        int "The pipeline id for CI test"
+        default 0
+        help
+            This config the pipeline id for CI test. Only for internal used.
+
+    config EXAMPLE_INIT_DEINIT_LOOP
+        bool "Perform init deinit of bluedroid host in a loop"
+        default n
+        help
+            This config perform host init deinit loop for CI test. Only for internal used
+endmenu

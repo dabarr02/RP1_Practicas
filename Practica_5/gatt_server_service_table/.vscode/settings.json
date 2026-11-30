@@ -2,6 +2,7 @@
   "C_Cpp.intelliSenseEngine": "default",
   "idf.extensionActivationMode": "always",
   "cmake.configureOnOpen": false,
+  "cmake.sourceDirectory": "${workspaceFolder}",
   "cmake.configureOnEdit": false,
   "cmake.automaticReconfigure": false,
   "cmake.autoSelectActiveFolder": false,
@@ -23,14 +24,14 @@
     "board/esp32c3-builtin.cfg"
   ],
   "idf.port": "detect",
-  "idf.currentSetup": "/home/danibc/.espressif/v6.1/esp-idf",
+  "idf.currentSetup": "/home/felix/.espressif/v6.1/esp-idf",
   "idf.customExtraVars": {
     "IDF_TARGET": "esp32c3"
   },
-  "clangd.path": "/home/danibc/.espressif/tools/esp-clangd/esp-21.1.3_20260408/esp-clangd/bin/clangd",
+  "clangd.path": "/home/felix/.espressif/tools/esp-clangd/esp-21.1.3_20260408/esp-clangd/bin/clangd",
   "clangd.arguments": [
     "--background-index",
     "--query-driver=**",
-    "--compile-commands-dir=/home/danibc/Documentos/PracticasMaster/RP1/Practica_5/gatt_server_service_table/build"
+    "--compile-commands-dir=${workspaceFolder}/build"
   ]
 }

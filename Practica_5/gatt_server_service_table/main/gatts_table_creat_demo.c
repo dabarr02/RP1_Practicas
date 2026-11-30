@@ -20,6 +20,7 @@
 #include "freertos/task.h"
 #include "freertos/event_groups.h"
 #include "esp_system.h"
+#include "esp_random.h"
 #include "esp_log.h"
 #include "nvs_flash.h"
 #include "esp_bt.h"
@@ -36,7 +37,7 @@
 #define PROFILE_NUM                 1
 #define PROFILE_APP_IDX             0
 #define ESP_APP_ID                  0x55
-#define SAMPLE_DEVICE_NAME          "Practica_5"
+#define SAMPLE_DEVICE_NAME          "DYF"
 #define SVC_INST_ID                 0
 
 /* The max length of characteristic value. When the GATT client performs a write or prepare write operation,
@@ -73,7 +74,8 @@ static void prepare_write_env_clear(prepare_type_env_t *env)
     env->prepare_len = 0;
 }
 
-#define CONFIG_SET_RAW_ADV_DATA
+/* Use SAMPLE_DEVICE_NAME in advertising by default. */
+// #define CONFIG_SET_RAW_ADV_DATA
 #ifdef CONFIG_SET_RAW_ADV_DATA
 static uint8_t raw_adv_data[] = {
     /* Flags */
@@ -186,7 +188,29 @@ static const uint8_t char_prop_read                =  ESP_GATT_CHAR_PROP_BIT_REA
 static const uint8_t char_prop_write               = ESP_GATT_CHAR_PROP_BIT_WRITE;
 static const uint8_t char_prop_read_write_notify   = ESP_GATT_CHAR_PROP_BIT_WRITE | ESP_GATT_CHAR_PROP_BIT_READ | ESP_GATT_CHAR_PROP_BIT_NOTIFY;
 static const uint8_t heart_measurement_ccc[2]      = {0x00, 0x00};
-static const uint8_t char_value[4]                 = {0x11, 0x22, 0x33, 0x44};
+static uint8_t char_value[4]                       = {0x11, 0x22, 0x33, 0x44};
+static volatile bool notify_enabled = false;
+static TaskHandle_t publish_task_handle = NULL;
+
+static void publish_data_task(void *pvParameters)
+{
+    while (1) {
+        // Actualizamos un byte con un valor aleatorio entre 0 y 255.
+        char_value[0] = esp_random() % 256;
+        esp_ble_gatts_set_attr_value(heart_rate_handle_table[IDX_CHAR_VAL_A],
+                                    sizeof(char_value), char_value);
+
+        if (notify_enabled) {
+            ESP_LOGI(GATTS_TABLE_TAG, "Sending data: %u", char_value[0]);
+            esp_ble_gatts_send_indicate(heart_rate_profile_tab[0].gatts_if,
+                                       heart_rate_profile_tab[0].conn_id,
+                                       heart_rate_handle_table[IDX_CHAR_VAL_A],
+                                       sizeof(char_value), char_value, false);
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
 
 
 /* Full Database Description - Used to add attributes into the database */
@@ -412,6 +436,7 @@ static void gatts_profile_event_handler(esp_gatts_cb_event_t event, esp_gatt_if_
                 ESP_LOG_BUFFER_HEX(GATTS_TABLE_TAG, param->write.value, param->write.len);
                 if (heart_rate_handle_table[IDX_CHAR_CFG_A] == param->write.handle && param->write.len == 2){
                     uint16_t descr_value = param->write.value[1]<<8 | param->write.value[0];
+                    notify_enabled = (descr_value == 0x0001);
                     if (descr_value == 0x0001){
                         ESP_LOGI(GATTS_TABLE_TAG, "notify enable");
                         uint8_t notify_data[15];
@@ -472,6 +497,9 @@ static void gatts_profile_event_handler(esp_gatts_cb_event_t event, esp_gatt_if_
         case ESP_GATTS_CONNECT_EVT:
             ESP_LOGI(GATTS_TABLE_TAG, "ESP_GATTS_CONNECT_EVT, conn_id = %d", param->connect.conn_id);
             ESP_LOG_BUFFER_HEX(GATTS_TABLE_TAG, param->connect.remote_bda, 6);
+            heart_rate_profile_tab[0].conn_id = param->connect.conn_id;
+            notify_enabled = false;
+            xTaskCreate(&publish_data_task, "publish_data_task", 4096, NULL, 5, &publish_task_handle);
             esp_ble_conn_update_params_t conn_params = {0};
             memcpy(conn_params.bda, param->connect.remote_bda, sizeof(esp_bd_addr_t));
             /* For the iOS system, please refer to Apple official documents about the BLE connection parameters restrictions. */
@@ -484,6 +512,11 @@ static void gatts_profile_event_handler(esp_gatts_cb_event_t event, esp_gatt_if_
             break;
         case ESP_GATTS_DISCONNECT_EVT:
             ESP_LOGI(GATTS_TABLE_TAG, "ESP_GATTS_DISCONNECT_EVT, reason = 0x%x", param->disconnect.reason);
+            notify_enabled = false;
+            if (publish_task_handle != NULL) {
+                vTaskDelete(publish_task_handle);
+                publish_task_handle = NULL;
+            }
             prepare_write_env_clear(&prepare_write_env);
             esp_ble_gap_start_advertising(&adv_params);
             break;
