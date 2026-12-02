@@ -1,0 +1,3 @@
+[submodule "Practica_8/contiki-ng"]
+	path = Practica_8/contiki-ng
+	url = https://github.com/contiki-ng/contiki-ng.git
