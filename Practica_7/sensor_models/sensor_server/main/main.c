@@ -12,6 +12,9 @@
 #include <inttypes.h>
 
 #include "esp_log.h"
+#include "esp_random.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "nvs_flash.h"
 
 #include "esp_ble_mesh_defs.h"
@@ -160,6 +163,21 @@ static esp_ble_mesh_prov_t provision = {
     .uuid = dev_uuid,
 };
 
+/* Ej6: cada 3 s cambia aleatoriamente las temperaturas (unidades de 0,5 C) */
+static void temp_update_task(void *arg)
+{
+    while (1) {
+        vTaskDelay(pdMS_TO_TICKS(3000));
+        indoor_temp = (int8_t)(30 + esp_random() % 31);   /* 15,0 .. 30,0 C */
+        outdoor_temp = (int8_t)(esp_random() % 81);       /*  0,0 .. 40,0 C */
+        net_buf_simple_reset(&sensor_data_0);
+        net_buf_simple_add_u8(&sensor_data_0, indoor_temp);
+        net_buf_simple_reset(&sensor_data_1);
+        net_buf_simple_add_u8(&sensor_data_1, outdoor_temp);
+        ESP_LOGI(TAG, "New temperatures: indoor 0x%02x, outdoor 0x%02x", indoor_temp, outdoor_temp);
+    }
+}
+
 static void prov_complete(uint16_t net_idx, uint16_t addr, uint8_t flags, uint32_t iv_index)
 {
     ESP_LOGI(TAG, "net_idx 0x%03x, addr 0x%04x", net_idx, addr);
@@ -167,6 +185,7 @@ static void prov_complete(uint16_t net_idx, uint16_t addr, uint8_t flags, uint32
     /* Initialize the indoor and outdoor temperatures for each sensor.  */
     net_buf_simple_add_u8(&sensor_data_0, indoor_temp);
     net_buf_simple_add_u8(&sensor_data_1, outdoor_temp);
+    xTaskCreate(temp_update_task, "temp_update", 3072, NULL, 5, NULL);
 }
 
 static void example_ble_mesh_provisioning_cb(esp_ble_mesh_prov_cb_event_t event,

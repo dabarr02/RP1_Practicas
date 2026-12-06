@@ -19,19 +19,10 @@
 
 extern void example_ble_mesh_send_sensor_message(uint32_t opcode);
 
-static uint32_t send_opcode[] = {
-    [0] = ESP_BLE_MESH_MODEL_OP_SENSOR_DESCRIPTOR_GET,
-    [1] = ESP_BLE_MESH_MODEL_OP_SENSOR_CADENCE_GET,
-    [2] = ESP_BLE_MESH_MODEL_OP_SENSOR_SETTINGS_GET,
-    [3] = ESP_BLE_MESH_MODEL_OP_SENSOR_GET,
-    [4] = ESP_BLE_MESH_MODEL_OP_SENSOR_SERIES_GET,
-};
-static uint8_t press_count;
-
 static void button_tap_cb(void* arg)
 {
-    example_ble_mesh_send_sensor_message(send_opcode[press_count++]);
-    press_count = press_count % ARRAY_SIZE(send_opcode);
+    /* Ej4: cada pulsacion pide Sensor Data al siguiente nodo */
+    example_ble_mesh_send_sensor_message(ESP_BLE_MESH_MODEL_OP_SENSOR_GET);
 }
 
 static void board_button_init(void)

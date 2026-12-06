@@ -146,6 +146,11 @@ static esp_err_t prov_complete(uint16_t node_index, const esp_ble_mesh_octet16_t
     return ESP_OK;
 }
 
+/* Ej5: UUIDs de los nodos autorizados */
+static const uint8_t authorized_uuids[][ESP_BLE_MESH_OCTET16_LEN] = {
+    { 0x32, 0x10, 0x34, 0x85, 0x18, 0x01, 0x76, 0xfa, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
+};
+
 static void recv_unprov_adv_pkt(uint8_t dev_uuid[ESP_BLE_MESH_OCTET16_LEN], uint8_t addr[BD_ADDR_LEN],
                                 esp_ble_mesh_addr_type_t addr_type, uint16_t oob_info,
                                 uint8_t adv_type, esp_ble_mesh_prov_bearer_t bearer)
@@ -162,6 +167,18 @@ static void recv_unprov_adv_pkt(uint8_t dev_uuid[ESP_BLE_MESH_OCTET16_LEN], uint
     ESP_LOGI(TAG, "Address type 0x%02x, adv type 0x%02x", addr_type, adv_type);
     ESP_LOG_BUFFER_HEX("Device UUID", dev_uuid, ESP_BLE_MESH_OCTET16_LEN);
     ESP_LOGI(TAG, "oob info 0x%04x, bearer %s", oob_info, (bearer & ESP_BLE_MESH_PROV_ADV) ? "PB-ADV" : "PB-GATT");
+
+    /* Ej5: solo se aprovisionan los UUID de la lista */
+    bool authorized = false;
+    for (int i = 0; i < sizeof(authorized_uuids) / sizeof(authorized_uuids[0]); i++) {
+        if (memcmp(dev_uuid, authorized_uuids[i], ESP_BLE_MESH_OCTET16_LEN) == 0) {
+            authorized = true;
+        }
+    }
+    if (!authorized) {
+        ESP_LOGW(TAG, "Device not authorized, ignoring");
+        return;
+    }
 
     memcpy(add_dev.addr, addr, BD_ADDR_LEN);
     add_dev.addr_type = (esp_ble_mesh_addr_type_t)addr_type;
@@ -416,6 +433,9 @@ static void example_ble_mesh_config_client_cb(esp_ble_mesh_cfg_client_cb_event_t
     }
 }
 
+/* Ej4: indice en la tabla de nodos del ultimo nodo consultado */
+static int last_node = -1;
+
 void example_ble_mesh_send_sensor_message(uint32_t opcode)
 {
     esp_ble_mesh_sensor_client_get_state_t get = {0};
@@ -423,9 +443,19 @@ void example_ble_mesh_send_sensor_message(uint32_t opcode)
     esp_ble_mesh_node_t *node = NULL;
     esp_err_t err = ESP_OK;
 
-    node = esp_ble_mesh_provisioner_get_node_with_addr(server_address);
+    /* Ej4: en vez del ultimo nodo aprovisionado (server_address), el siguiente de la
+     * tabla de nodos, que esta en orden de aprovisionamiento */
+    const esp_ble_mesh_node_t **table = esp_ble_mesh_provisioner_get_node_table_entry();
+    for (int i = 1; i <= CONFIG_BLE_MESH_MAX_PROV_NODES; i++) {
+        int idx = (last_node + i) % CONFIG_BLE_MESH_MAX_PROV_NODES;
+        if (table[idx] != NULL) {
+            node = (esp_ble_mesh_node_t *)table[idx];
+            last_node = idx;
+            break;
+        }
+    }
     if (node == NULL) {
-        ESP_LOGE(TAG, "Node 0x%04x not exists", server_address);
+        ESP_LOGE(TAG, "No provisioned nodes");
         return;
     }
 
