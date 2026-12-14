@@ -25,33 +25,33 @@
 // > Your device > Activation information)
 
 // AppEUI (sometimes called JoinEUI)
-const char *appEui = "????????????????";
+const char *appEui = "0101010101010101";
 // DevEUI
-const char *devEui = "????????????????";
+const char *devEui = "70B3D57ED007A6DA";
 // AppKey
-const char *appKey = "????????????????????????????????";
+const char *appKey = "5D7F3D622A672E8F1F1E3A93BE5EE24B";
 
 // Pins and other resources
 #define TTN_SPI_HOST      SPI2_HOST
 #define TTN_SPI_DMA_CHAN  SPI_DMA_DISABLED
-#define TTN_PIN_SPI_SCLK  4
-#define TTN_PIN_SPI_MOSI  2
-#define TTN_PIN_SPI_MISO  3
-#define TTN_PIN_NSS       6
+#define TTN_PIN_SPI_SCLK  5
+#define TTN_PIN_SPI_MOSI  27
+#define TTN_PIN_SPI_MISO  19
+#define TTN_PIN_NSS       18
 #define TTN_PIN_RXTX      TTN_NOT_CONNECTED
-#define TTN_PIN_RST       5
-#define TTN_PIN_DIO0      0
-#define TTN_PIN_DIO1      1
+#define TTN_PIN_RST       14
+#define TTN_PIN_DIO0      26
+#define TTN_PIN_DIO1      35
 
 #define TX_INTERVAL 30
-static uint8_t msgData[] = "Hello, world";
+static uint8_t msgData[] = {0xAA, 0xBB, 0xCC, 0xDD};
 
 
 void sendMessages(void* pvParameter)
 {
     while (1) {
         printf("Sending message...\n");
-        ttn_response_code_t res = ttn_transmit_message(msgData, sizeof(msgData) - 1, 1, false);
+        ttn_response_code_t res = ttn_transmit_message(msgData, sizeof(msgData), 1, false);
         printf(res == TTN_SUCCESSFUL_TRANSMISSION ? "Message sent.\n" : "Transmission failed.\n");
 
         vTaskDelay(TX_INTERVAL * pdMS_TO_TICKS(1000));
