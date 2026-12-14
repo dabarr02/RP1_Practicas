@@ -1,0 +1,8 @@
+PING aaaa::203:3:3:3 (aaaa::203:3:3:3) 56 data bytes
+64 bytes from aaaa::203:3:3:3: icmp_seq=1 ttl=63 time=143 ms
+64 bytes from aaaa::203:3:3:3: icmp_seq=2 ttl=63 time=83.4 ms
+64 bytes from aaaa::203:3:3:3: icmp_seq=3 ttl=63 time=129 ms
+
+--- aaaa::203:3:3:3 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 1202ms
+rtt min/avg/max/mdev = 83.362/118.510/142.774/25.446 ms

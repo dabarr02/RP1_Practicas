@@ -1,0 +1,8 @@
+PING aaaa::207:7:7:7 (aaaa::207:7:7:7) 56 data bytes
+64 bytes from aaaa::207:7:7:7: icmp_seq=1 ttl=61 time=372 ms
+64 bytes from aaaa::207:7:7:7: icmp_seq=2 ttl=61 time=329 ms
+64 bytes from aaaa::207:7:7:7: icmp_seq=3 ttl=61 time=346 ms
+
+--- aaaa::207:7:7:7 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 1200ms
+rtt min/avg/max/mdev = 329.055/349.007/372.433/17.878 ms

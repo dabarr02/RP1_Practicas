@@ -1,0 +1,5 @@
+5.csc corresponde a los ejercicios 1 y 2. Para los demás usamos 11.csc.
+Abrimos la simulación en Cooja y conectamos tunslip6 al puerto 60001 de la mota 1. Para las pruebas usamos una red aislada de Linux con tun0 y un reenvío local del puerto mediante socat. En la misma máquina se puede ejecutar tunslip6 con sudo.
+Los archivos ping5-N.log y ping11-N.log contienen las respuestas de cada mota. La captura inicio.png es de la primera prueba de clase, antes de recolocar las motas.
+Para repetir el cambio, con el ping a aaaa::20b:b:b:b en marcha, movemos la 11 a la izquierda de la 6, fuera del alcance de la 1. En esta prueba automatizamos el movimiento en la ventana Network al llegar a los dos minutos y aceleramos la simulación durante la espera. Los tiempos del ping de Linux son de reloj real y los del PCAP son de Cooja.
+Los PCAP se guardaron desde Cooja con su exportador. En Wireshark seleccionamos los segundos desde la época como formato de tiempo para que coincidan con el reloj de Cooja. En 11.pcap las tramas 778 y 6890 muestran las respuestas antes y después del movimiento. El DAO de la trama 6864 anuncia el nuevo padre.
